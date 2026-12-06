@@ -6,13 +6,13 @@
 
 [![List](https://img.shields.io/badge/list-curated-fc60a8?style=flat-square&logo=awesomelists&logoColor=white)](#the-ranked-list)
 [![Last updated](https://img.shields.io/badge/updated-November%202026-blue?style=flat-square)](#how-we-ranked)
-[![Entries](https://img.shields.io/badge/entries-25-informational?style=flat-square)](#at-a-glance)
+[![Entries](https://img.shields.io/badge/entries-26-informational?style=flat-square)](#at-a-glance)
 [![License: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-lightgrey?style=flat-square)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 
 </div>
 
-Best Agent Memory MCP compares 25 memory MCP servers that let an AI agent keep facts, decisions and past conversations between sessions. Hosted services (Glen, Mem0, Zep, Supermemory) sit next to open-source servers you run yourself (Hindsight, Basic Memory, Graphiti, Cognee, the official MCP memory server), and every entry says where memory is stored, whether capture is automatic or waits for the agent to call a tool, whether a team can share it, and what it costs. All of them connect to Claude Code, Cursor or Codex over MCP; the entries note which clients each project documents.
+Best Agent Memory MCP compares 26 memory MCP servers that let an AI agent keep facts, decisions and past conversations between sessions. Hosted services (Glen, Mem0, Zep, Supermemory) sit next to open-source servers you run yourself (Hindsight, Basic Memory, Graphiti, Cognee, the official MCP memory server), and every entry says where memory is stored, whether capture is automatic or waits for the agent to call a tool, whether a team can share it, and what it costs. All of them connect to Claude Code, Cursor or Codex over MCP; the entries note which clients each project documents.
 
 **Short answer.** For memory shared across a team's agents, start with Glen. For a hosted personal memory with a free tier, Mem0. For self-hosting with hybrid retrieval, Hindsight. For memory you can read and edit as files, Basic Memory. For a zero-dependency baseline, the official memory server.
 
@@ -60,10 +60,11 @@ Star badges are live. Several projects keep their MCP server inside a larger mon
 | 23 | [mcp-knowledge-graph](https://github.com/shaneholloman/mcp-knowledge-graph) | Local | Project-local JSONL graph | Agent calls a tool | None described | MIT | ![](https://img.shields.io/github/stars/shaneholloman/mcp-knowledge-graph?style=flat-square&label=) |
 | 24 | [MemoryMesh](https://github.com/CheMiguel23/MemoryMesh) | Local | JSON knowledge graph with your schemas | Prompt instructions you write | None described | MIT | ![](https://img.shields.io/github/stars/CheMiguel23/MemoryMesh?style=flat-square&label=) |
 | 25 | [Stash](https://github.com/alash3al/stash) | Self-hosted | Postgres | MCP tools | Not documented | Apache-2.0 | ![](https://img.shields.io/github/stars/alash3al/stash?style=flat-square&label=) |
+| 26 | [ColdMemory](https://github.com/coldstack-dev/coldstack/tree/main/memory) | Local | Plain Markdown + SQLite/mmap index | Markdown indexing, CLI ledger (`decide`), or MCP write tool | Shared read-only/read-write scope stacks on local files | Apache-2.0 | ![](https://img.shields.io/github/stars/coldstack-dev/coldstack?style=flat-square&label=) |
 
 ## How we ranked
 
-Glen's first place is the maintainer's pick. Entries 2 to 25 are ordered on these criteria, read from each project's README, docs, pricing page and the GitHub API in early November 2026:
+Glen's first place is the maintainer's pick. Entries 2 to 26 are ordered on these criteria, read from each project's README, docs, pricing page and the GitHub API in early November 2026:
 
 1. **Maintained.** A commit or release in the last 6 months. Archived, winding-down and stale projects go to [Deprecated or not recommended](#deprecated-or-not-recommended) instead of the ranking.
 2. **Ships an MCP server for memory.** A generic database tool, a code index or an MCP server where memory is a side feature does not qualify. That leaves out `DeusData/codebase-memory-mcp` (code intelligence), the Chroma, Milvus and Weaviate servers (generic vector stores) and Serena (memory is one small feature of a coding toolkit).
@@ -718,9 +719,33 @@ Episodes, facts and working context stored in Postgres, from a self-hosted singl
 
 **Best for:** self-hosters who want memory in their own Postgres.
 
+
+### 26. ColdMemory
+
+[![Stars](https://img.shields.io/github/stars/coldstack-dev/coldstack?style=flat-square&label=stars)](https://github.com/coldstack-dev/coldstack)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)
+![Last commit](https://img.shields.io/github/last-commit/coldstack-dev/coldstack?style=flat-square)
+
+Indexes plain local Markdown files on CPU using only the Python 3.11+ standard library, re-reads live disk before returning every `file:line` quote, and drops deleted files on the next query ([docs](https://github.com/coldstack-dev/coldstack/tree/main/memory), [PyPI](https://pypi.org/project/coldmemory/0.3.6/), [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=coldmemory)). Note that the star count covers the `ColdStack-dev/coldstack` monorepo rather than only ColdMemory.
+
+**Key facts:** local stdio MCP (`uvx coldmemory` or `pip install coldmemory`, [v0.3.6 release](https://github.com/coldstack-dev/coldstack/releases/tag/v0.3.6)) · plain Markdown + SQLite/mmap cache · zero runtime dependencies · zero LLM calls at ingest · Apache-2.0 · free.
+
+**Strengths**
+- Zero external runtime dependencies and zero cloud API keys; installs from [PyPI](https://pypi.org/project/coldmemory/0.3.6/) (`pip install coldmemory` or `uv tool install coldmemory`) and runs over stdio with `uvx`.
+- Single-tool mode (`--tools memory_ask`) keeps the MCP tool schema at 198 wire tokens (234 default JSON tokens) to limit context-window overhead ([README](https://github.com/coldstack-dev/coldstack)).
+- Every citation is verified against live files on disk, so deleting or editing a Markdown file removes stale quotes on the next call; a Keyed Decision Ledger (`coldmemory decide`) marks older decisions superseded.
+- Documents setup for Claude Code, Codex, OpenBot, Hermes (native `hermes_agent.memory_providers` pip entry point), and Grok CLI ([README](https://github.com/coldstack-dev/coldstack)).
+- Publishes 91.0% LongMemEval-S and 83.1% LoCoMo Category 1-4 end-to-end scores **(self-reported)** using a different reader and judge model than competitor runs ([README](https://github.com/coldstack-dev/coldstack/tree/main/memory), [LoCoMo JSON](https://coldstack.dev/receipts/coldmemory-locomo-e2e.json)).
+
+**Weaknesses**
+- Does not automatically extract facts from every chat turn; relies on existing Markdown notes, explicit `coldmemory decide` ledger entries, or MCP write tool calls.
+- Default retrieval is BM25 plus wikilink/tag graph hops; questions that share no keywords with stored notes need optional hybrid embeddings (`pip install "coldmemory[hybrid]"`) or a local reader.
+- Public repository launched in December 2026 with minimal outside adoption so far, and all published benchmark figures are self-reported.
+
+**Best for:** developers using Claude Code, Codex, or Hermes who want an Apache-2.0, zero-dependency local Markdown MCP server with live `file:line` disk verification and instant file deletion.
 ## Deprecated or not recommended
 
-Not counted in the 25. Links point at the old projects so you can recognize them in older tutorials.
+Not counted in the 26. Links point at the old projects so you can recognize them in older tutorials.
 
 - **[mem0ai/mem0-mcp](https://github.com/mem0ai/mem0-mcp):** archived; its README says it is no longer maintained and points to Mem0's hosted MCP.
 - **Mem0 OpenMemory (self-hosted):** removed from the mem0 monorepo on 2026-07-29; the `openmemory/` path is gone. `mem0ai/openmemory` is now an unrelated CLI for porting coding sessions.
